@@ -1,149 +1,176 @@
 
--- Russian Words Picker | Executor
--- Standalone LuaU script
-
-local Players = game:GetService("Players")
-local player = Players.LocalPlayer
 local CoreGui = game:GetService("CoreGui")
+local TweenService = game:GetService("TweenService")
 
-local wordsText = [[
-арбуз автобус апельсин акула артист аптека адрес ангел ананас армия алмаз алфавит апрель август автор азарт авария академия аквариум акробат алгоритм альбом амбар амулет анализ аппарат
-банан барабан бабочка берёза белка берег билет библиотека ботинок богатство борода борщ браслет брат букет бутылка бумага булка буря бык баран балкон бассейн башня батарея бегемот
-вода велосипед ветер волк ворона воробей варенье ведро вертолёт весна вечер вилка виноград витрина вокзал вопрос врач время волшебник вулкан вагон валенок ванна
-город гора гриб груша гитара газета гвоздь гнездо голубь глобус глаз голова горох гостиница гроза граница гражданин грузовик губка гусь галстук гараж герой
-дом дерево дорога диван дракон дверь дождь дыня дельфин доктор дворец дневник деревня добыча доска друг драгоценность дым двигатель доллар дудка дятел дуб
-еда енот ель ерунда единица единорог ежевика ежедневник естественность единство единомышленник епископ Европа европеец евроремонт егерь ездок
-ёж ёжик ёлка ёлочка ёмкость ёрш ёршик ёжиха ёжонок
-жаба жаворонок жадность жалость жар жираф жилет живот животное журнал жук журавль железо женщина жемчуг жест жесть жестянка жилка житель жёлудь жара жатва
-заяц забор завод закат замок задача звезда зеркало земля зебра здание здоровье золото зонт зуб зима змея знакомство зрение зритель звук закон запас зарядка заря
-игра игла игрушка изба изображение изумруд икра иволга идея имя история интернет инструмент инженер индюк иней искра искусство искренность испытание источник исследование изобретение
-йод йог йога йогурт йота йеменец йеменка йорк йоркшир йети йодоформ
-кошка корова книга карандаш компьютер картина корабль ключ камень капуста конфета кровать колокол корзина котёнок курица крокодил кукла кухня костюм комната колесо календарь кирпич
-лев лиса лошадь лампа ложка лимон лук лес лодка луна лист лампочка лестница ласточка лебедь лента лицо лекарство лето лёд легенда линия литература лаборатория ладонь
-машина море молоко медведь муравей мост магазин музыка молоток мяч мышь метро медаль малина мандарин мешок монета мороз молния морковь муха мастер маяк механизм
-нос нож нога ночь небо нитка ножницы носорог нарцисс народ наука надежда напиток насос напильник наследство настроение нора норка новость номер ноябрь ножик невеста
-окно облако огонь огурец остров орёл осень одежда олень озеро очки орех обед океан оружие общество образование огород отель открытка
-папа паровоз пальто пенал пирог птица поезд подарок помидор планета пылесос пингвин песок портфель праздник письмо пирамида пчела плащ печенье палатка подушка
-река рыба роза робот радуга ракета ручка рубашка рынок ромашка рисунок радио рюкзак рельсы ремонт редиска ребёнок реальность родина рубин роща рогатка роса ракушка
-собака солнце стол стул самолёт снег сахар сыр сапог свитер скворец слон сова сосна свеча светофор сказка скрипка стакан стена сердце сирень сумка собор
-телефон тигр тетрадь трактор телевизор тарелка топор трава торт театр троллейбус трамвай туча тыква танец тапочки термометр товарищ тайна таблетка товар труба турист
-утка улица утюг ухо улыбка урок улитка ураган урожай узор ученик учитель университет упражнение указатель укроп угол уголь утро успех усадьба усы угощение
-флаг фонарь футбол фрукты фотография фонтан фабрика фея фигурка финик фиалка фигурист фартук фасоль фазан флот фокус фильм фарфор ферма фестиваль филин
-хлеб холодильник хвост хомяк халат хрусталь художник хижина хор хоровод хозяин хлопок хищник хобот хруст храбрость храм хомут холм холод
-цветок цирк цапля цепь цифра цыплёнок царь цунами цемент циркуль циновка цедра целитель ценность центнер цех цитата цитрус циферблат цоколь царапина
-чай часы человек черепаха чемодан черника червяк чеснок чудо чашка чулок чёрт чердак черешня чемпион чернила череп чугун чайник чистота чтение челюсть чехол
-шар школа шапка шкаф шуба шоссе шоколад шишка шмель шпион штурвал шланг шнур шрам шум шутка шахматы шахтёр шалаш шампунь шило шинель шкатулка шерсть
-щука щётка щенок щит щавель щепка щель щёголь щипцы щи щетина щебень щепотка щелчок щёлочь щегол щипок
-экран экскурсия экспедиция экзамен эксперт энергия эпоха эхо этаж экономика электричество электричка экипаж экипировка экватор элемент энциклопедия эскимо эстафета эскиз эстрада экология эксперимент эмоция эволюция
-юбка юла юность юмор юрист ювелир юг юноша юнга юрта юниор юбилей юстиция юннат южанин
-яблоко ягода якорь ящерица яйцо ястреб язык январь яма ясень яхта явление ягуар ячмень ящик ярмарка ярость ясность ярус ямщик яичница яблоня
-]]
+local old = CoreGui:FindFirstChild("WordHelper")
+if old then old:Destroy() end
 
-local words = {}
+local words = {
+А={"арбуз","апельсин","ананас","акула","автобус"},
+Б={"банан","бегемот","барабан","берёза"},
+В={"вода","волк","вагон","вертолёт"},
+Г={"гриб","город","гитара","гора"},
+Д={"дом","дерево","диван","дорога"},
+Е={"ель","еда","ежевика"},
+Ж={"жук","жираф","железо"},
+З={"заяц","зебра","зеркало"},
+И={"игра","ирис","индюк"},
+К={"кот","книга","корабль","карандаш"},
+Л={"лев","лампа","лимон","лошадь"},
+М={"мост","молоко","медведь","машина"},
+Н={"нос","небо","ножницы"},
+О={"облако","огурец","орёл"},
+П={"парк","пила","помидор","птица"},
+Р={"рыба","ракета","ромашка"},
+С={"солнце","собака","самолёт"},
+Т={"тигр","трактор","телефон"},
+У={"утка","улица","улитка"},
+Ф={"флаг","фонарь","футбол"},
+Х={"хлеб","хомяк","холод"},
+Ц={"цветок","цапля"},
+Ч={"чай","часы","черепаха"},
+Ш={"шар","школа","шапка"},
+Э={"экран","эскимо"},
+Ю={"юбка","юла"},
+Я={"яблоко","якорь","ящерица"}
+}
+
 local used = {}
-
-for word in wordsText:gmatch("%S+") do
-    word = string.lower(word)
-    if not used[word] then
-        used[word] = false
-        table.insert(words, word)
-    end
-end
-
-local usedCount = 0
+local current = "К"
+local lastText = {}
 
 local gui = Instance.new("ScreenGui")
-gui.Name = "RussianWordsPicker"
+gui.Name = "WordHelper"
 gui.ResetOnSpawn = false
 gui.Parent = CoreGui
 
-local frame = Instance.new("Frame")
-frame.Size = UDim2.fromOffset(300, 220)
-frame.Position = UDim2.new(0.5, -150, 0.5, -110)
-frame.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+local frame = Instance.new("Frame",gui)
+frame.Size = UDim2.fromOffset(250,205)
+frame.Position = UDim2.new(.5,-125,.5,-100)
+frame.BackgroundColor3 = Color3.fromRGB(28,30,40)
 frame.Active = true
 frame.Draggable = true
-frame.Parent = gui
 
-Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 12)
+local corner = Instance.new("UICorner",frame)
+corner.CornerRadius = UDim.new(0,10)
 
-local function label(text, pos, size)
-    local obj = Instance.new("TextLabel")
+local function make(class,parent,size,pos,text)
+    local obj = Instance.new(class,parent)
     obj.Size = size
     obj.Position = pos
-    obj.BackgroundTransparency = 1
-    obj.Text = text
-    obj.TextColor3 = Color3.new(1, 1, 1)
-    obj.TextSize = 16
-    obj.Font = Enum.Font.GothamBold
-    obj.Parent = frame
+    obj.Text = text or ""
+    obj.Parent = parent
     return obj
 end
 
-label("RUSSIAN WORD PICKER", UDim2.fromOffset(0, 8), UDim2.new(1, 0, 0, 30))
+local title = make("TextLabel",frame,UDim2.new(1,0,0,30),UDim2.fromOffset(0,0),"ИГРА В СЛОВА")
+title.BackgroundTransparency = 1
+title.TextColor3 = Color3.new(1,1,1)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 16
 
-local output = label("Нажми ПОДОБРАТЬ", UDim2.fromOffset(10, 45), UDim2.new(1, -20, 0, 50))
-output.TextSize = 25
-output.TextColor3 = Color3.fromRGB(100, 230, 150)
+local letter = make("TextLabel",frame,UDim2.new(1,0,0,30),UDim2.fromOffset(0,35),"Буква: К")
+letter.BackgroundTransparency = 1
+letter.TextColor3 = Color3.fromRGB(150,190,255)
+letter.TextSize = 18
 
-local counter = label("", UDim2.fromOffset(0, 100), UDim2.new(1, 0, 0, 25))
-counter.TextSize = 13
+local answer = make("TextLabel",frame,UDim2.new(1,0,0,40),UDim2.fromOffset(0,70),"Слово: кот")
+answer.BackgroundTransparency = 1
+answer.TextColor3 = Color3.new(1,1,1)
+answer.Font = Enum.Font.GothamBold
+answer.TextSize = 20
 
-local function button(text, y, callback)
-    local b = Instance.new("TextButton")
-    b.Size = UDim2.new(1, -30, 0, 32)
-    b.Position = UDim2.fromOffset(15, y)
-    b.BackgroundColor3 = Color3.fromRGB(65, 90, 170)
-    b.TextColor3 = Color3.new(1, 1, 1)
-    b.Text = text
-    b.TextSize = 14
-    b.Font = Enum.Font.GothamBold
-    b.Parent = frame
-    Instance.new("UICorner", b).CornerRadius = UDim.new(0, 7)
-    b.MouseButton1Click:Connect(callback)
-    return b
+local input = make("TextBox",frame,UDim2.new(1,-20,0,30),UDim2.fromOffset(10,115),"")
+input.PlaceholderText = "Введи букву вручную"
+input.BackgroundColor3 = Color3.fromRGB(48,50,65)
+input.TextColor3 = Color3.new(1,1,1)
+input.TextSize = 14
+
+local choose = make("TextButton",frame,UDim2.new(1,-20,0,30),UDim2.fromOffset(10,155),"НОВОЕ СЛОВО")
+choose.BackgroundColor3 = Color3.fromRGB(65,100,180)
+choose.TextColor3 = Color3.new(1,1,1)
+choose.Font = Enum.Font.GothamBold
+
+local toggle = make("TextButton",gui,UDim2.fromOffset(90,38),UDim2.fromOffset(15,150),"ЗАКРЫТЬ")
+toggle.BackgroundColor3 = Color3.fromRGB(55,80,150)
+toggle.TextColor3 = Color3.new(1,1,1)
+
+local opened = true
+toggle.MouseButton1Click:Connect(function()
+    opened = not opened
+    frame.Visible = opened
+    toggle.Text = opened and "ЗАКРЫТЬ" or "МЕНЮ"
+end)
+
+local function animate(text)
+    answer.Text = text
+    answer.TextTransparency = 1
+    answer.Size = UDim2.new(1,0,0,34)
+
+    TweenService:Create(answer,TweenInfo.new(
+        .22,Enum.EasingStyle.Quad,Enum.EasingDirection.Out
+    ),{
+        TextTransparency = 0,
+        Size = UDim2.new(1,0,0,40)
+    }):Play()
 end
 
-local currentWord
-
-local function update()
-    counter.Text = "Использовано: " .. usedCount .. " | Осталось: " .. (#words - usedCount)
-end
-
-local function pickWord()
+local function pick()
+    local list = words[current] or {}
     local available = {}
 
-    for _, word in ipairs(words) do
+    for _,word in ipairs(list) do
         if not used[word] then
-            table.insert(available, word)
+            table.insert(available,word)
         end
     end
 
     if #available == 0 then
-        output.Text = "Слова закончились"
-        currentWord = nil
+        animate("Нет слов на "..current)
         return
     end
 
-    currentWord = available[math.random(1, #available)]
-    output.Text = currentWord
-    used[currentWord] = true
-    usedCount += 1
-    update()
+    local word = available[math.random(#available)]
+    used[word] = true
+    animate(word)
 end
 
-button("ПОДОБРАТЬ СЛОВО", 130, pickWord)
-
-button("СБРОСИТЬ СЛОВА", 170, function()
-    used = {}
-    for _, word in ipairs(words) do
-        used[word] = false
+input.FocusLost:Connect(function()
+    local s = input.Text:upper():gsub("%s","")
+    if s ~= "" then
+        current = s:sub(1,1)
+        letter.Text = "Буква: "..current
+        input.Text = ""
+        pick()
     end
-    usedCount = 0
-    currentWord = nil
-    output.Text = "Список сброшен"
-    update()
 end)
 
-math.randomseed(os.clock() * 100000)
-update()
+choose.MouseButton1Click:Connect(pick)
+
+-- Сканирование доступных текстовых элементов
+local function scan()
+    for _,obj in ipairs(game:GetDescendants()) do
+        if obj:IsA("TextLabel") or obj:IsA("TextButton") then
+            local s = obj.Text:upper()
+
+            if s ~= "" and s ~= lastText[obj] then
+                lastText[obj] = s
+
+                for word in s:gmatch("[%wА-ЯЁ]+") do
+                    if #word >= 2 and #word <= 25 then
+                        used[word:lower()] = true
+                    end
+                end
+            end
+        end
+    end
+end
+
+task.spawn(function()
+    while gui.Parent do
+        scan()
+        task.wait(1)
+    end
+end)
+
+pick()
