@@ -1,124 +1,112 @@
 
-local CoreGui = game:GetService("CoreGui")
+local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
+local CoreGui = game:GetService("CoreGui")
 
 local old = CoreGui:FindFirstChild("WordHelper")
 if old then old:Destroy() end
 
 local words = {
-А={"арбуз","апельсин","ананас","акула","автобус"},
-Б={"банан","бегемот","барабан","берёза"},
-В={"вода","волк","вагон","вертолёт"},
-Г={"гриб","город","гитара","гора"},
-Д={"дом","дерево","диван","дорога"},
+А={"арбуз","апельсин","ананас","автобус"},
+Б={"банан","бегемот","барабан"},
+В={"вода","волк","вагон"},
+Г={"гриб","город","гитара"},
+Д={"дом","дерево","диван"},
 Е={"ель","еда","ежевика"},
-Ж={"жук","жираф","железо"},
+Ж={"жук","жираф"},
 З={"заяц","зебра","зеркало"},
 И={"игра","ирис","индюк"},
 К={"кот","книга","корабль","карандаш"},
-Л={"лев","лампа","лимон","лошадь"},
-М={"мост","молоко","медведь","машина"},
+Л={"лев","лампа","лимон"},
+М={"мост","молоко","медведь"},
 Н={"нос","небо","ножницы"},
 О={"облако","огурец","орёл"},
-П={"парк","пила","помидор","птица"},
+П={"парк","пила","помидор"},
 Р={"рыба","ракета","ромашка"},
 С={"солнце","собака","самолёт"},
 Т={"тигр","трактор","телефон"},
 У={"утка","улица","улитка"},
-Ф={"флаг","фонарь","футбол"},
-Х={"хлеб","хомяк","холод"},
+Ф={"флаг","фонарь"},
+Х={"хлеб","хомяк"},
 Ц={"цветок","цапля"},
 Ч={"чай","часы","черепаха"},
 Ш={"шар","школа","шапка"},
 Э={"экран","эскимо"},
 Ю={"юбка","юла"},
-Я={"яблоко","якорь","ящерица"}
+Я={"яблоко","якорь","ящик"}
 }
 
 local used = {}
 local current = "К"
-local lastText = {}
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "WordHelper"
 gui.ResetOnSpawn = false
 gui.Parent = CoreGui
 
-local frame = Instance.new("Frame",gui)
-frame.Size = UDim2.fromOffset(250,205)
-frame.Position = UDim2.new(.5,-125,.5,-100)
-frame.BackgroundColor3 = Color3.fromRGB(28,30,40)
+local frame = Instance.new("Frame")
+frame.Size = UDim2.fromOffset(260,210)
+frame.Position = UDim2.new(.5,-130,.5,-105)
+frame.BackgroundColor3 = Color3.fromRGB(25,27,38)
 frame.Active = true
 frame.Draggable = true
+frame.Parent = gui
 
-local corner = Instance.new("UICorner",frame)
-corner.CornerRadius = UDim.new(0,10)
+Instance.new("UICorner",frame).CornerRadius = UDim.new(0,12)
 
-local function make(class,parent,size,pos,text)
-    local obj = Instance.new(class,parent)
-    obj.Size = size
-    obj.Position = pos
-    obj.Text = text or ""
-    obj.Parent = parent
-    return obj
+local function button(text,y,color)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(1,-20,0,35)
+    b.Position = UDim2.fromOffset(10,y)
+    b.BackgroundColor3 = color
+    b.TextColor3 = Color3.new(1,1,1)
+    b.TextSize = 15
+    b.Font = Enum.Font.GothamBold
+    b.Text = text
+    b.Parent = frame
+    Instance.new("UICorner",b).CornerRadius = UDim.new(0,7)
+    return b
 end
 
-local title = make("TextLabel",frame,UDim2.new(1,0,0,30),UDim2.fromOffset(0,0),"ИГРА В СЛОВА")
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1,0,0,30)
 title.BackgroundTransparency = 1
+title.Text = "WORD HELPER"
 title.TextColor3 = Color3.new(1,1,1)
 title.Font = Enum.Font.GothamBold
-title.TextSize = 16
+title.TextSize = 18
+title.Parent = frame
 
-local letter = make("TextLabel",frame,UDim2.new(1,0,0,30),UDim2.fromOffset(0,35),"Буква: К")
-letter.BackgroundTransparency = 1
-letter.TextColor3 = Color3.fromRGB(150,190,255)
-letter.TextSize = 18
+local letter = Instance.new("TextBox")
+letter.Size = UDim2.new(1,-20,0,30)
+letter.Position = UDim2.fromOffset(10,35)
+letter.BackgroundColor3 = Color3.fromRGB(45,48,65)
+letter.TextColor3 = Color3.new(1,1,1)
+letter.PlaceholderText = "Нужная буква"
+letter.Text = "К"
+letter.TextSize = 16
+letter.Parent = frame
 
-local answer = make("TextLabel",frame,UDim2.new(1,0,0,40),UDim2.fromOffset(0,70),"Слово: кот")
+local answer = Instance.new("TextLabel")
+answer.Size = UDim2.new(1,-20,0,35)
+answer.Position = UDim2.fromOffset(10,70)
 answer.BackgroundTransparency = 1
-answer.TextColor3 = Color3.new(1,1,1)
-answer.Font = Enum.Font.GothamBold
+answer.TextColor3 = Color3.fromRGB(130,190,255)
+answer.Text = "Нажми подобрать"
 answer.TextSize = 20
-
-local input = make("TextBox",frame,UDim2.new(1,-20,0,30),UDim2.fromOffset(10,115),"")
-input.PlaceholderText = "Введи букву вручную"
-input.BackgroundColor3 = Color3.fromRGB(48,50,65)
-input.TextColor3 = Color3.new(1,1,1)
-input.TextSize = 14
-
-local choose = make("TextButton",frame,UDim2.new(1,-20,0,30),UDim2.fromOffset(10,155),"НОВОЕ СЛОВО")
-choose.BackgroundColor3 = Color3.fromRGB(65,100,180)
-choose.TextColor3 = Color3.new(1,1,1)
-choose.Font = Enum.Font.GothamBold
-
-local toggle = make("TextButton",gui,UDim2.fromOffset(90,38),UDim2.fromOffset(15,150),"ЗАКРЫТЬ")
-toggle.BackgroundColor3 = Color3.fromRGB(55,80,150)
-toggle.TextColor3 = Color3.new(1,1,1)
-
-local opened = true
-toggle.MouseButton1Click:Connect(function()
-    opened = not opened
-    frame.Visible = opened
-    toggle.Text = opened and "ЗАКРЫТЬ" or "МЕНЮ"
-end)
-
-local function animate(text)
-    answer.Text = text
-    answer.TextTransparency = 1
-    answer.Size = UDim2.new(1,0,0,34)
-
-    TweenService:Create(answer,TweenInfo.new(
-        .22,Enum.EasingStyle.Quad,Enum.EasingDirection.Out
-    ),{
-        TextTransparency = 0,
-        Size = UDim2.new(1,0,0,40)
-    }):Play()
-end
+answer.Font = Enum.Font.GothamBold
+answer.Parent = frame
 
 local function pick()
-    local list = words[current] or {}
-    local available = {}
+    current = string.upper(letter.Text):sub(1,1)
+    local list = words[current]
 
+    if not list then
+        answer.Text = "Нет слов на эту букву"
+        return
+    end
+
+    local available = {}
     for _,word in ipairs(list) do
         if not used[word] then
             table.insert(available,word)
@@ -126,51 +114,29 @@ local function pick()
     end
 
     if #available == 0 then
-        animate("Нет слов на "..current)
+        answer.Text = "Слова закончились"
         return
     end
 
-    local word = available[math.random(#available)]
+    local word = available[math.random(1,#available)]
     used[word] = true
-    animate(word)
+    answer.TextTransparency = 1
+    answer.Text = word
+
+    TweenService:Create(answer,TweenInfo.new(.3),{
+        TextTransparency = 0
+    }):Play()
 end
 
-input.FocusLost:Connect(function()
-    local s = input.Text:upper():gsub("%s","")
-    if s ~= "" then
-        current = s:sub(1,1)
-        letter.Text = "Буква: "..current
-        input.Text = ""
-        pick()
-    end
-end)
-
+local choose = button("ПОДОБРАТЬ СЛОВО",115,Color3.fromRGB(55,100,190))
 choose.MouseButton1Click:Connect(pick)
 
--- Сканирование доступных текстовых элементов
-local function scan()
-    for _,obj in ipairs(game:GetDescendants()) do
-        if obj:IsA("TextLabel") or obj:IsA("TextButton") then
-            local s = obj.Text:upper()
-
-            if s ~= "" and s ~= lastText[obj] then
-                lastText[obj] = s
-
-                for word in s:gmatch("[%wА-ЯЁ]+") do
-                    if #word >= 2 and #word <= 25 then
-                        used[word:lower()] = true
-                    end
-                end
-            end
-        end
-    end
-end
-
-task.spawn(function()
-    while gui.Parent do
-        scan()
-        task.wait(1)
-    end
+local reset = button("СБРОСИТЬ ПОВТОРЫ",155,Color3.fromRGB(85,75,130))
+reset.MouseButton1Click:Connect(function()
+    used = {}
+    answer.Text = "Повторы сброшены"
 end)
 
-pick()
+letter.FocusLost:Connect(pick)
+
+print("WordHelper loaded")
